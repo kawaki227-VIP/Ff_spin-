@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FF BATTLE MATRIX — 1v1</title>
+<style>
+:root{--bg:#080a12;--panel:#111522;--text:#f4f6ff;--muted:#9da6bd;--accent:#ff315d;--cyan:#2de2e6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#20213b 0,#080a12 48%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{text-align:center;padding:25px 14px 10px}header .tag{color:var(--cyan);font-weight:800;letter-spacing:3px;font-size:12px}h1{margin:7px 0;font-size:clamp(27px,6vw,42px);letter-spacing:1px}header p{color:var(--muted);margin:0}
+main{max-width:1050px;margin:auto;padding:16px;display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+.panel{background:linear-gradient(145deg,#151a2b,#0e111c);border:1px solid #2a3045;border-radius:22px;padding:18px;box-shadow:0 15px 45px #0005}
+.panel h2{margin:0 0 14px;font-size:19px}
+.wheel-wrap{position:relative;width:min(100%,430px);aspect-ratio:1;margin:8px auto 18px}
+canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 12px 15px #0007)}
+.pointer{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:36px solid #fff;z-index:2;filter:drop-shadow(0 3px 2px #000)}
+.spin{display:block;width:100%;border:0;border-radius:14px;padding:15px;background:linear-gradient(90deg,var(--accent),#ff7a35);color:white;font-size:18px;font-weight:900;cursor:pointer}
+.spin:disabled{opacity:.5;cursor:not-allowed}
+.result{margin-top:14px;text-align:center;padding:14px;border-radius:14px;background:#080b14;border:1px solid #293047;min-height:62px;font-weight:800;font-size:20px}
+.formrow{display:flex;gap:8px;margin-bottom:10px}.formrow input[type=text]{flex:1;min-width:0}
+input,button{font:inherit}input[type=text]{background:#080b14;color:white;border:1px solid #30374e;border-radius:11px;padding:11px}
+.add{border:0;border-radius:11px;padding:0 16px;background:var(--cyan);color:#061014;font-weight:900;cursor:pointer}
+.players{display:grid;gap:8px;max-height:330px;overflow:auto;margin:12px 0}
+.player{display:flex;align-items:center;gap:10px;background:#090d17;border:1px solid #242b40;padding:8px;border-radius:13px}
+.avatar{width:42px;height:42px;border-radius:10px;object-fit:cover;background:#242b40;display:grid;place-items:center;font-weight:900;color:#9da6bd;flex-shrink:0}
+.playername{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.player input[type=file]{display:none}.photo{font-size:12px;color:var(--cyan);cursor:pointer}
+.remove{border:0;background:#2b1522;color:#ff7a96;border-radius:8px;padding:7px 9px;cursor:pointer}
+.small{color:var(--muted);font-size:12px}
+.versus{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:12px}
+.fighter{min-height:115px;border:1px dashed #3a435c;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;background:#090d17}
+.fighter img{width:50px;height:50px;border-radius:13px;object-fit:cover}.fighter strong{overflow-wrap:anywhere}.vs{font-size:22px;font-weight:1000;color:var(--accent)}
+.duel{width:100%;margin-top:12px;background:#222a40;color:white;border:1px solid #3a435c;border-radius:12px;padding:12px;font-weight:800;cursor:pointer}
+.actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1}
+.secondary{background:#171d2d;border:1px solid #30374e;color:#dce3f7;border-radius:11px;padding:10px;cursor:pointer}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:12px}.panel{padding:15px}.wheel-wrap{width:min(100%,380px)}}
+
+/* MATRIX PRO PRO SKIN */
+:root{--accent:#ff245d;--cyan:#00f5d4;--matrix:#39ff7a}
+body{background:#03060a;overflow-x:hidden}
+#matrixRain{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.20;pointer-events:none}
+header,main,.footer-note{position:relative;z-index:1}header{padding-top:28px}
+header:before{content:"";position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(92%,780px);height:100%;border-radius:24px;background:linear-gradient(90deg,transparent,#00ff9914,transparent);filter:blur(12px);pointer-events:none}
+.matrix-brand{display:inline-flex;align-items:center;gap:8px;margin:0 auto 10px;padding:7px 15px;border:1px solid #39ff7a80;border-radius:999px;background:#00180caa;color:#4dff91;font-size:12px;font-weight:1000;letter-spacing:4px;text-shadow:0 0 12px #39ff7a;box-shadow:0 0 22px #00ff3020,inset 0 0 15px #00ff3010;animation:matrixPulse 2.8s ease-in-out infinite}
+.matrix-brand .dot{width:7px;height:7px;border-radius:50%;background:#39ff7a;box-shadow:0 0 12px #39ff7a}
+h1{font-weight:1000;text-shadow:0 0 12px #ff245d55,0 0 28px #00f5d433}
+header p{margin-top:5px}
+.panel{position:relative;overflow:hidden;background:linear-gradient(145deg,#121a25f5,#080d15f5);border-color:#243b3b;box-shadow:0 18px 55px #0009,0 0 0 1px #00f5d40c,inset 0 1px #ffffff0b}
+.panel:before{content:"";position:absolute;top:0;left:-120%;width:70%;height:1px;background:linear-gradient(90deg,transparent,#00f5d4,transparent);animation:scanLine 6s linear infinite}
+.panel h2{letter-spacing:.4px;text-shadow:0 0 14px #00f5d422}
+.wheel-wrap{filter:drop-shadow(0 0 18px #00f5d422)}
+canvas{filter:drop-shadow(0 12px 18px #0009) drop-shadow(0 0 8px #ff245d22)}
+.pointer{border-top-color:#fff;filter:drop-shadow(0 0 8px #ff245d) drop-shadow(0 3px 2px #000);animation:pointerGlow 1.7s ease-in-out infinite}
+.spin,.duel,.add,.secondary,.mini-link{position:relative;overflow:hidden;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.spin{background:linear-gradient(110deg,#ff245d,#ff6a3d,#ff245d);background-size:200% 100%;box-shadow:0 7px 24px #ff245d35,inset 0 1px #ffffff55;animation:buttonFlow 4s linear infinite}
+.spin:before,.duel:before,.mini-link:before{content:"";position:absolute;top:-80%;left:-35%;width:25%;height:260%;transform:rotate(25deg);background:#ffffff35;transition:left .55s}
+.spin:hover:before,.duel:hover:before,.mini-link:hover:before{left:130%}
+button:active{transform:scale(.97)}
+.spin:hover,.duel:hover,.add:hover,.secondary:hover,.mini-link:hover{filter:brightness(1.16);box-shadow:0 0 25px #00f5d425}
+.add{background:linear-gradient(135deg,#00f5d4,#5dff9a);box-shadow:0 5px 17px #00f5d422}
+.duel{background:linear-gradient(110deg,#151f33,#263452);border-color:#00f5d466;box-shadow:0 6px 22px #00f5d414}
+.result{border-color:#00f5d455;background:linear-gradient(135deg,#050a11,#101827);box-shadow:inset 0 0 22px #00f5d40b;text-shadow:0 0 14px #ff245d44}
+.player{border-color:#253a43;transition:transform .2s,border-color .2s,background .2s}
+.player:hover{transform:translateX(3px);border-color:#00f5d4;background:#0c1820}
+.avatar{box-shadow:0 0 0 1px #00f5d455,0 0 15px #00f5d411}
+.fighter{border-color:#00f5d455;background:linear-gradient(145deg,#081018,#0e1422);box-shadow:inset 0 0 20px #00f5d408}
+.vs{color:#ff315d;text-shadow:0 0 15px #ff245d88;animation:vsPulse 1.5s ease-in-out infinite}
+.small{line-height:1.5}
+.quick-links{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:15px auto 0}
+.mini-link{display:inline-flex;align-items:center;gap:7px;text-decoration:none;border:1px solid #00f5d466;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:900;color:#dffdf6;background:#06131a;box-shadow:0 4px 18px #00f5d410}
+.mini-link.hud{border-color:#a855f766;color:#e7d6ff;background:#130b20}
+.mini-link.report{border-color:#ff315d77;color:#ffdce5;background:#1b0a12}
+.footer-note{text-align:center;color:#7c8b9b;font-size:11px;margin:20px 10px 28px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#07151a;border:1px solid #00f5d4;color:#dffdf6;padding:12px 17px;border-radius:13px;z-index:20;box-shadow:0 8px 30px #0009;transition:.25s;max-width:90%;text-align:center;font-size:13px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes matrixPulse{0%,100%{box-shadow:0 0 15px #00ff3020}50%{box-shadow:0 0 28px #00ff3045}}
+@keyframes scanLine{0%{left:-120%}100%{left:150%}}
+@keyframes pointerGlow{0%,100%{filter:drop-shadow(0 0 4px #ff245d)}50%{filter:drop-shadow(0 0 13px #ff245d)}}
+@keyframes buttonFlow{0%{background-position:0 0}100%{background-position:200% 0}}
+@keyframes vsPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<canvas id="matrixRain" aria-hidden="true"></canvas>
+<header><div class="matrix-brand"><span class="dot"></span> MATRIX • FF ARENA <span class="dot"></span></div><div class="tag">FREE FIRE • CUSTOM CHALLENGE</div><h1>FF BATTLE WHEEL</h1><p>Choisis les joueurs et lance ton duel 1v1 🔥</p>
+<div class="quick-links">
+<a class="mini-link hud" href="#" id="hudLink">✦ FF HUD</a>
+<a class="mini-link report" href="https://wa.me/22781289418?text=Bonjour%20KAWAKI%2C%20je%20souhaite%20signaler%20un%20probl%C3%A8me%20sur%20FF%20Battle%20Wheel." target="_blank" rel="noopener">⚠ Signaler un problème à KAWAKI</a>
+</div></header>
+<main>
+<section class="panel">
+<h2>🎡 Roue des joueurs</h2>
+<div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="700" height="700"></canvas></div>
+<button class="spin" id="spin">🎯 SPIN</button>
+<div class="result" id="result">Ajoute des joueurs puis lance la roue</div>
+</section>
+<section class="panel">
+<h2>👥 Mes joueurs</h2>
+<div class="formrow"><input id="name" type="text" maxlength="22" placeholder="Nom / pseudo FF"><button class="add" id="add">AJOUTER</button></div>
+<div class="small">Ajoute les pseudos et, si tu veux, une photo de profil pour chacun.</div>
+<div class="players" id="players"></div>
+<div class="actions"><button class="secondary" id="sample">Exemple de joueurs</button><button class="secondary" id="clear">Tout effacer</button></div>
+<h2 style="margin-top:22px">⚔️ Duel 1v1</h2>
+<div class="versus">
+<div class="fighter" id="f1"><span class="small">Joueur 1</span><strong>—</strong></div><div class="vs">VS</div>
+<div class="fighter" id="f2"><span class="small">Joueur 2</span><strong>—</strong></div>
+</div>
+<button class="duel" id="duel">⚡ TIRER 2 JOUEURS AU HASARD</button>
+<div class="small" style="margin-top:9px">Le tirage évite de sélectionner deux fois le même joueur BY_KAWAKI_227.</div>
+</section>
+</main>
+<div class="footer-note">FF BATTLE MATRIX • MADE FOR FREE FIRE PLAYERS</div>
+<div class="toast" id="toast"></div>
+<script>
+
+// Mini bouton FF HUD : ajoute l'URL de ton 2e site ici quand tu l'as.
+const FF_HUD_URL="https://kawaki-ff.pages.dev/";
+const hudLink=document.getElementById('hudLink');
+hudLink.href=FF_HUD_URL;
+hudLink.target="_blank";
+hudLink.rel="noopener noreferrer";
+hudLink.addEventListener('click',e=>{
+ // Normal browsers open the second site in a new tab; Android WebView may open same view.
+ e.preventDefault();
+ window.open(FF_HUD_URL,'_blank','noopener');
+});
+// Matrix rain background
+(()=>{
+ const c=document.getElementById('matrixRain'),g=c.getContext('2d');
+ const chars='01FREEFIREMATRIXアイウエオカキクケコ';
+ let drops=[],w=0,h=0,fs=17;
+ function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';fs=17*devicePixelRatio;g.font=fs+'px monospace';drops=Array.from({length:Math.ceil(w/fs)},()=>Math.random()*h/fs)}
+ function frame(){g.fillStyle='rgba(2,5,9,.12)';g.fillRect(0,0,w,h);g.fillStyle='#39ff7a';g.font=fs+'px monospace';for(let i=0;i<drops.length;i++){const ch=chars[Math.floor(Math.random()*chars.length)];g.fillText(ch,i*fs,drops[i]*fs);if(drops[i]*fs>h&&Math.random()>.975)drops[i]=0;drops[i]+=.55}requestAnimationFrame(frame)}
+ addEventListener('resize',resize);resize();frame();
+})();
+
+const colors=['#a900c9','#ec1744','#6c20d9','#2445df','#08b9d5','#00b79a','#68d92e','#ffe52d','#ffb52e','#f04428'];
+let players=[],angle=0,spinning=false,chosen=null;
+const canvas=document.getElementById('wheel'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+function draw(){
+ const n=players.length;ctx.clearRect(0,0,700,700);ctx.save();ctx.translate(350,350);
+ if(!n){ctx.beginPath();ctx.arc(0,0,320,0,Math.PI*2);ctx.fillStyle='#252b3d';ctx.fill();ctx.fillStyle='#c4cbe0';ctx.font='bold 28px sans-serif';ctx.textAlign='center';ctx.fillText('AJOUTE DES JOUEURS',0,8);ctx.restore();return}
+ const arc=Math.PI*2/n;
+ for(let i=0;i<n;i++){
+  const start=angle+i*arc-Math.PI/2,end=start+arc;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,320,start,end);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle='#ffffff55';ctx.lineWidth=3;ctx.stroke();
+  ctx.save();ctx.rotate(start+arc/2);ctx.textAlign='right';ctx.fillStyle='#111';ctx.font=`bold ${Math.max(15,Math.min(27,250/n+12))}px system-ui`;ctx.shadowColor='#ffffff55';ctx.shadowBlur=1;
+  let name=players[i].name;if(name.length>15)name=name.slice(0,14)+'…';ctx.fillText(name,285,10);ctx.restore();
+ }
+ ctx.beginPath();ctx.arc(0,0,55,0,Math.PI*2);ctx.fillStyle='#080b14';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();
+ ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 22px system-ui';ctx.fillText('FF',0,8);ctx.restore();
+}
+function renderPlayers(){
+ const list=$('players');list.innerHTML='';
+ players.forEach((p,i)=>{
+  const row=document.createElement('div');row.className='player';
+  const avatar=p.photo?`<img class="avatar" src="${p.photo}">`:`<div class="avatar">${escapeHtml(p.name.slice(0,2).toUpperCase())}</div>`;
+  row.innerHTML=avatar+`<span class="playername">${escapeHtml(p.name)}</span><label class="photo">📷 Photo<input type="file" accept="image/*"></label><button class="remove" title="Supprimer">×</button>`;
+  row.querySelector('input').addEventListener('change',e=>{const file=e.target.files[0];if(file){const r=new FileReader();r.onload=()=>{p.photo=r.result;renderPlayers();draw()};r.readAsDataURL(file)}});
+  row.querySelector('.remove').onclick=()=>{players.splice(i,1);renderPlayers();draw();$('result').textContent='Joueur supprimé';};
+  list.appendChild(row);
+ });
+ $('spin').disabled=players.length<2||spinning;$('duel').disabled=players.length<2;
+ draw();
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addPlayer(name){name=name.trim();if(!name)return;if(players.length>=30){alert('Maximum 30 joueurs');return}players.push({name,photo:null});renderPlayers()}
+$('add').onclick=()=>{addPlayer($('name').value);$('name').value='';$('name').focus()};
+$('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('add').click()});
+$('sample').onclick=()=>{players=[...'Ivar, Lagertha, Ragnar, Rollo, Bjorn, Floki, Harald, Ubbe'.split(', ').map(name=>({name,photo:null}))];renderPlayers();$('result').textContent='Exemple chargé — lance la roue !'};
+$('clear').onclick=()=>{players=[];chosen=null;renderPlayers();$('result').textContent='Ajoute des joueurs puis lance la roue'};
+function spinWheel(){
+ if(players.length<2||spinning)return;spinning=true;$('spin').disabled=true;
+ const winner=Math.floor(Math.random()*players.length),n=players.length;
+ // Winner sector centered under top pointer
+ const target=-(winner+0.5)*Math.PI*2/n;
+ const current=angle;const extra=6*Math.PI*2;
+ let end=target+extra;while(end<current+extra)end+=Math.PI*2;
+ const start=performance.now(),duration=4200,begin=angle;
+ function animate(now){const t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,4);angle=begin+(end-begin)*ease;draw();
+ if(t<1)requestAnimationFrame(animate);else{angle=((angle%(Math.PI*2))+Math.PI*2)%(Math.PI*2);spinning=false;chosen=players[winner];$('spin').disabled=false;$('result').textContent='🏆 '+chosen.name+' est choisi !';}}
+ requestAnimationFrame(animate);
+}
+$('spin').onclick=spinWheel;
+function fighter(el,p,label){el.innerHTML='';if(!p){el.innerHTML=`<span class="small">${label}</span><strong>—</strong>`;return}if(p.photo){const img=document.createElement('img');img.src=p.photo;el.appendChild(img)}else{const a=document.createElement('div');a.className='avatar';a.textContent=p.name.slice(0,2).toUpperCase();el.appendChild(a)}const s=document.createElement('strong');s.textContent=p.name;el.appendChild(s)}
+$('duel').onclick=()=>{if(players.length<2)return;let a=Math.floor(Math.random()*players.length),b;do{b=Math.floor(Math.random()*players.length)}while(b===a);fighter($('f1'),players[a],'Joueur 1');fighter($('f2'),players[b],'Joueur 2');$('result').textContent='⚔️ Duel prêt : '+players[a].name+' VS '+players[b].name};
+renderPlayers();
+</script>
+</body>
+</html>
